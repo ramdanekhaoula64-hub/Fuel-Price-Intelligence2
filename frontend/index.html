@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fuel Price Intelligence — Physical Fuel Trading Platform</title>
+    <meta
+      name="description"
+      content="Real-time market intelligence, 30-day statistical and ML price forecasting, landed cost analytics, and explainable trading decisions for physical gasoline and diesel traders."
+    />
+    <meta property="og:title" content="Fuel Price Intelligence" />
+    <meta
+      property="og:description"
+      content="Decision-support platform for physical fuel trading across Europe, the United States, and Africa."
+    />
+    <link rel="icon" type="image/svg+xml" href="/assets/fuel-mark.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  </head>
+  <body>
+    <div id="app-shell" class="app-shell">
+      <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+      <aside id="sidebar" class="skeuo-sidebar" aria-label="Primary Navigation">
+        <div class="sidebar-brand">
+          <img src="/assets/fuel-mark.svg" alt="" class="brand-logo" />
+          <div class="brand-text">
+            <span class="brand-title" data-i18n="appName">Fuel Price Intelligence</span>
+            <span class="brand-sub" data-i18n="appSubtitle">Physical Fuel Desk</span>
+          </div>
+          <button id="sidebar-close-btn" class="icon-btn sidebar-close-btn" type="button" aria-label="Close navigation">
+            &times;
+          </button>
+        </div>
+
+        <nav id="sidebar-nav" class="sidebar-nav"></nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-company-box">
+            <span class="sidebar-meta-label" data-i18n="activeTrader">Active Company</span>
+            <select id="sidebar-company-select" class="skeuo-select-dark" aria-label="Active Company"></select>
+          </div>
+          <button id="sidebar-sync-btn" class="skeuo-btn-bronze sidebar-sync-btn" type="button">
+            <span class="sync-icon">&#8635;</span>
+            <span id="sidebar-sync-label" data-i18n="syncOfficialData">Sync Official Data</span>
+          </button>
+          <div id="sidebar-sync-timestamp" class="sidebar-sync-meta"></div>
+        </div>
+      </aside>
+
+      <div class="workspace-col">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button id="mobile-menu-btn" class="skeuo-btn-secondary mobile-menu-btn" type="button" aria-label="Open menu">
+              &#9776;
+            </button>
+            <div class="topbar-search-wrap">
+              <input
+                id="topbar-search"
+                type="search"
+                class="skeuo-input topbar-search-input"
+                placeholder="Jump to page or search fuel market..."
+                autocomplete="off"
+              />
+              <div id="search-results-dropdown" class="search-dropdown hidden"></div>
+            </div>
+          </div>
+
+          <div class="topbar-controls">
+            <label class="control-group">
+              <span class="control-label" data-i18n="market">Market</span>
+              <select id="global-market-select" class="skeuo-select-compact"></select>
+            </label>
+
+            <label class="control-group">
+              <span class="control-label" data-i18n="country">Country</span>
+              <select id="global-country-select" class="skeuo-select-compact"></select>
+            </label>
+
+            <label class="control-group">
+              <span class="control-label" data-i18n="currency">Currency</span>
+              <select id="global-currency-select" class="skeuo-select-compact">
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="MAD">MAD</option>
+                <option value="GBP">GBP</option>
+                <option value="NGN">NGN</option>
+                <option value="ZAR">ZAR</option>
+              </select>
+            </label>
+
+            <label class="control-group">
+              <span class="control-label" data-i18n="unit">Unit</span>
+              <select id="global-unit-select" class="skeuo-select-compact">
+                <option value="L">L</option>
+                <option value="gal">gal</option>
+                <option value="MT">MT</option>
+              </select>
+            </label>
+
+            <div class="lang-switcher" role="group" aria-label="Language Switcher">
+              <button type="button" class="lang-btn" data-lang="en">EN</button>
+              <button type="button" class="lang-btn" data-lang="fr">FR</button>
+              <button type="button" class="lang-btn" data-lang="ar">AR</button>
+            </div>
+
+            <button id="bell-btn" class="skeuo-btn-secondary bell-btn" type="button" aria-label="Notifications">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span id="bell-badge" class="bell-badge hidden">0</span>
+            </button>
+          </div>
+        </header>
+
+        <main id="main-content" class="main-content" tabindex="-1"></main>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="skeuo-card modal-card">
+        <div class="modal-header">
+          <h3 id="modal-title" class="modal-title"></h3>
+          <button id="modal-close-btn" class="skeuo-btn-secondary modal-close-btn" type="button">&times;</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+        <div id="modal-footer" class="modal-footer"></div>
+      </div>
+    </div>
+
+    <script src="/js/i18n.js" defer></script>
+    <script src="/js/api.js" defer></script>
+    <script src="/js/charts.js" defer></script>
+    <script src="/js/app.js" defer></script>
+  </body>
+</html>
